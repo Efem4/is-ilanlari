@@ -42,6 +42,9 @@
   .kadro { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
   .kadro p { margin: 0; } .kadro small { grid-column: 1 / -1; color: var(--soluk); font-size: 14px; }
   .kadro p span { color: var(--soluk); }
+  .kosul { grid-column: 1 / -1; margin: 2px 0 0; padding: 0 0 0 16px; font-size: 14px; line-height: 1.45; color: var(--soluk); }
+  .kosul .sart, .kosul .yas { color: var(--yazi); } .kosul .yas { font-weight: 700; }
+  .kosul .ac { list-style: none; margin-left: -16px; } .devam { min-height: 40px; color: var(--renk); font-weight: 600; }
   .ekle { min-width: 84px; min-height: 40px; padding: 0 12px; border: 2px solid var(--renk); color: var(--renk); font-weight: 700; font-size: 15px; text-align: center; }
   .ekle.secili { background: var(--sari); border-color: var(--sari); color: #10201f; }
   .bolum { margin: 32px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--yazi); }
@@ -206,12 +209,25 @@ function haritaSayfasi() {
   ];
 }
 
+// Yaş sınırı en üstte; ikiden fazla madde dokununca açılır.
+function kosullar(x) {
+  const yas = s => /doğmuş olmak/.test(s);
+  const l = [...x.sart].sort((a, b) => yas(b) - yas(a)).map(s => el("li", yas(s) ? "yas" : "sart", s)).concat(x.bilgi.map(s => el("li", "", s)));
+  if (!l.length) return null;
+  const ul = el("ul", "kosul", ...l.slice(0, l.length > 3 ? 2 : 3)), kalan = l.slice(l.length > 3 ? 2 : 3);
+  if (kalan.length) {
+    const ac = dugme("devam", () => li.replaceWith(...kalan), kalan.length + " madde daha"), li = el("li", "ac", ac);
+    ul.append(li);
+  }
+  return ul;
+}
+
 function kadroSatiri(x) {
   const var_ = () => listem.includes(x.kod);
   const b = dugme("ekle", () => { listem = var_() ? listem.filter(k => k !== x.kod) : [...listem, x.kod]; yaz(); boya(); cubuk(); });
   const boya = () => { b.textContent = var_() ? "Listemde" : "Ekle"; b.classList.toggle("secili", var_()); b.setAttribute("aria-pressed", var_()); };
   boya();
-  return el("div", "kadro", el("p", "", x.unvan || "Kadro", el("span", "", ", " + x.adet + " kişi")), b, x.sart.length ? el("small", "", "Şart: " + x.sart.join("; ")) : null);
+  return el("div", "kadro", el("p", "", x.unvan || "Kadro", el("span", "", ", " + x.adet + " kişi")), b, kosullar(x));
 }
 
 function ilanSatiri(x) {
