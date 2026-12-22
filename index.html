@@ -101,6 +101,7 @@ const sonGun = s => ["bugün son gün", "yarın son gün"][kalan(s)] || "son gü
 const grupla = (l, anahtar) => { const g = new Map(); for (const x of l) { const k = anahtar(x); g.has(k) ? g.get(k).push(x) : g.set(k, [x]); } return [...g]; };
 const oku = () => { try { return JSON.parse(localStorage.getItem("is2")) || {}; } catch { return {}; } };
 const yaz = () => { try { localStorage.setItem("is2", JSON.stringify({ ad: secili?.ad, duzey: secili?.duzey, listem })); } catch {} };
+const acilis = location.hash;
 let veri, bugun, secili = null, listem = [], yer = { ad: "bolum" };
 
 function git(yeni) { history.pushState(yeni, ""); yer = yeni; ciz(); scrollTo(0, 0); }
@@ -290,12 +291,20 @@ function ciz() {
 }
 $("#cubuk button").onclick = () => git({ ad: "liste" });
 
+// Sohbetteki "Haritada gör" düğmesi bölümü # sonrasında taşır; Telegram kendi verisini aynı yere ekler.
+function sohbettenGelen() {
+  try {
+    const [, d, ad] = /[#&]b=(\d)\.([^&]*)/.exec(acilis) || [];
+    return ad && veri.programlar.find(p => p.ad === decodeURIComponent(ad) && p.duzey === ["ortaöğretim", "ön lisans", "lisans"][d]);
+  } catch { return null; }
+}
+
 fetch("veri.json", { cache: "no-cache" }).then(r => r.json()).then(v => {
   veri = v;
   const t = new Date(); bugun = [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   for (const p of veri.programlar) p.s = sade(p.ad);
   const o = oku(), kodlar = new Set(veri.kadro.filter(x => x.son >= bugun).map(x => x.kod));
-  secili = veri.programlar.find(p => p.ad === o.ad && p.duzey === o.duzey) || null;
+  secili = sohbettenGelen() || veri.programlar.find(p => p.ad === o.ad && p.duzey === o.duzey) || null;
   listem = (o.listem || []).filter(k => kodlar.has(k));
   yer = { ad: secili ? "harita" : "bolum" }; history.replaceState(yer, ""); ciz();
 }).catch(() => $("#sayfa").replaceChildren(el("p", "alt", "Liste yüklenemedi. Sayfayı yeniden aç.")));
