@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bana Uygun İş</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --zemin: #fff; --yazi: #10201f; --soluk: #5d6d6b; --cizgi: #dfe6e5; --renk: #00606b; --renk-yazi: #fff; --bos: #edf1f1; --bos-yazi: #8a9896; --sari: #ffd02e; }
+  :root[data-tema=koyu] { --zemin: #0e1716; --yazi: #eaf2f1; --soluk: #93a5a3; --cizgi: #263432; --renk: #3cc0cc; --renk-yazi: #04211f; --bos: #1a2624; --bos-yazi: #647673; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 16px/1.4 system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 520px; min-height: 100vh; margin: 0 auto; padding: 20px 16px 96px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--sari); outline-offset: 2px; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+  h2 { margin: 0; font-size: 17px; line-height: 1.3; }
+  .alt { margin: 8px 0 0; color: var(--soluk); }
+  .geri { display: block; min-height: 44px; margin-top: -12px; color: var(--renk); font-weight: 600; }
+  .satir { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+  .satir small { display: block; color: var(--soluk); font-size: 14px; }
+  .satir > b { white-space: nowrap; font-size: 18px; }
+  .satir > b i { font-style: normal; font-weight: 400; font-size: 14px; color: var(--soluk); }
+  input { width: 100%; margin: 20px 0 8px; padding: 15px 16px; border: 2px solid var(--yazi); border-radius: 0; background: var(--zemin); color: var(--yazi); font: inherit; font-size: 19px; }
+  input::placeholder { color: var(--bos-yazi); }
+
+  .harita { display: block; width: calc(100% + 32px); margin: 14px -16px 0; aspect-ratio: 1000 / 500; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .harita path { fill: var(--bos); stroke: var(--zemin); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .harita .var { fill: color-mix(in oklab, var(--renk) var(--guc), var(--bos)); }
+  .harita .gol { fill: var(--zemin); stroke: none; pointer-events: none; }
+  .harita .secim { fill: none; stroke: var(--sari); stroke-width: 3.5px; pointer-events: none; }
+  .harita text { fill: var(--yazi); text-anchor: middle; font-weight: 700; pointer-events: none; }
+  .harita .koyu { fill: var(--renk-yazi); }
+  .harita .soluk { fill: var(--bos-yazi); }
+  .secilen { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 92px; margin: 10px 0 6px; }
+  .secilen b { display: block; font-size: 19px; line-height: 1.25; }
+  .secilen span { color: var(--soluk); }
+  .secilen .gor { padding: 0 16px; min-height: 48px; background: var(--renk); color: var(--renk-yazi); font-weight: 700; white-space: nowrap; }
+  .uzak { display: block; min-height: 36px; color: var(--renk); font-weight: 600; font-size: 14px; }
+
+  .kurum { padding: 22px 0 4px; }
+  .kadro { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+  .kadro p { margin: 0; } .kadro small { grid-column: 1 / -1; color: var(--soluk); font-size: 14px; }
+  .kadro p span { color: var(--soluk); }
+  .ekle { min-width: 84px; min-height: 40px; padding: 0 12px; border: 2px solid var(--renk); color: var(--renk); font-weight: 700; font-size: 15px; text-align: center; }
+  .ekle.secili { background: var(--sari); border-color: var(--sari); color: #10201f; }
+  .bolum { margin: 32px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--yazi); }
+  .uyari { color: var(--soluk); font-size: 14px; margin: 14px 0 0; }
+
+  .cubuk { position: fixed; left: 0; right: 0; bottom: 0; background: var(--sari); color: #10201f; }
+  .cubuk button { display: flex; justify-content: space-between; width: 100%; max-width: 520px; margin: 0 auto; padding: 17px 16px calc(17px + env(safe-area-inset-bottom)); font-weight: 700; }
+  .sira { display: flex; gap: 4px; } .sira button { width: 40px; height: 40px; text-align: center; border: 1px solid var(--cizgi); font-size: 18px; }
+  .sira button:disabled { opacity: .3; }
+  .ana { width: 100%; margin-top: 22px; padding: 16px; background: var(--renk); color: var(--renk-yazi); font-weight: 700; text-align: center; }
+</style>
+</head>
+<body>
+<main id="sayfa"><p class="alt">Yükleniyor…</p></main>
+<div class="cubuk" id="cubuk" hidden><button><span></span><span>Aç</span></button></div>
+<script>
+"use strict";
+// Telegram içinde onun temasına uyar, dışında cihazınkine
+const tg = window.Telegram?.WebApp?.initData ? window.Telegram.WebApp : null, gece = matchMedia("(prefers-color-scheme: dark)");
+function tema() {
+  document.documentElement.dataset.tema = (tg ? tg.colorScheme === "dark" : gece.matches) ? "koyu" : "acik";
+  if (tg?.isVersionAtLeast("6.1")) { const z = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim(); const u = z.length === 4 ? "#" + [...z.slice(1)].map(c => c + c).join("") : z; tg.setHeaderColor(u); tg.setBackgroundColor(u); }
+}
+tema(); gece.addEventListener("change", tema);
+if (tg) {
+  tg.ready(); tg.expand(); tg.onEvent("themeChanged", tema);
+  if (tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes();
+  if (tg.isVersionAtLeast("6.1")) tg.BackButton.onClick(() => history.back());
+}
+async function kopyala(yazi) {
+  try { await navigator.clipboard.writeText(yazi); return true; } catch {}
+  const t = document.createElement("textarea"); t.value = yazi; t.style.cssText = "position:fixed;opacity:0";
+  document.body.append(t); t.select();
+  try { return document.execCommand("copy"); } catch { return false; } finally { t.remove(); }
+}
+const $ = s => document.querySelector(s);
+const sade = s => s.replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase()
+  .replace(/[çğışöüâîû]/g, c => "cgisouaiu"["çğışöüâîû".indexOf(c)])
+  .replace(/[-\/(),.'’]/g, " ").replace(/\s+/g, " ").trim();
+const EK = new Set(["bolumu", "bolum", "programi", "lisesi", "mezunu", "mezunuyum", "lisans", "onlisans", "muhendisligi", "muhendisi"]);
+const KISA = { pdr: "psikolojik rehberlik", ybs: "yonetim bilisim" };
+const DUZEY = ["lisans", "ön lisans", "ortaöğretim"];
+const ORNEK = [["İşletme", "lisans"], ["Hemşirelik", "lisans"], ["Adalet", "ön lisans"], ["Büro Yönetimi", "ön lisans"], ["Lise (bütün alanlar)", "ortaöğretim"]];
+const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+const el = (ad, sinif, ...ic) => { const e = document.createElement(ad); if (sinif) e.className = sinif; e.append(...ic.filter(x => x != null && x !== "")); return e; };
+const dugme = (sinif, tikla, ...ic) => { const b = el("button", sinif, ...ic); b.type = "button"; b.onclick = tikla; return b; };
+const sayi = n => n.toLocaleString("tr-TR");
+const topla = l => l.reduce((t, x) => t + x.adet, 0);
+const gun = s => Number(s.slice(8, 10)) + " " + AY[s.slice(5, 7) - 1];
+const kalan = s => Math.round((Date.parse(s) - Date.parse(bugun)) / 864e5);
+const sonGun = s => ["bugün son gün", "yarın son gün"][kalan(s)] || "son gün " + gun(s);
+const grupla = (l, anahtar) => { const g = new Map(); for (const x of l) { const k = anahtar(x); g.has(k) ? g.get(k).push(x) : g.set(k, [x]); } return [...g]; };
+const oku = () => { try { return JSON.parse(localStorage.getItem("is2")) || {}; } catch { return {}; } };
+const yaz = () => { try { localStorage.setItem("is2", JSON.stringify({ ad: secili?.ad, duzey: secili?.duzey, listem })); } catch {} };
+let veri, bugun, secili = null, listem = [], yer = { ad: "bolum" };
+
+function git(yeni) { history.pushState(yeni, ""); yer = yeni; ciz(); scrollTo(0, 0); }
+onpopstate = e => { yer = e.state || { ad: secili ? "harita" : "bolum" }; ciz(); };
+
+const uygun = p => { const k = new Set(p.kod); return veri.kadro.filter(x => x.duzey === p.duzey && x.son >= bugun && x.nitelik.some(n => k.has(n))); };
+const ilanlar = il => veri.ilan.filter(x => x.son >= bugun && (il ? x.il === il : !x.iskur)).sort((a, b) => a.son.localeCompare(b.son) || b.adet - a.adet);
+
+function ara(yazi) {
+  let q = sade(yazi); q = KISA[q] || q;
+  let soz = q.split(" ").filter(x => !EK.has(x)); if (!soz.length) soz = q.split(" ");
+  q = soz.join(" ");
+  if (q.length < 2) return [];
+  const puan = p => [p.s !== q, !p.s.startsWith(q), !p.s.includes(q), p.ad.length, DUZEY.indexOf(p.duzey)];
+  return veri.programlar.filter(p => soz.every(x => p.s.includes(x)))
+    .sort((a, b) => { const x = puan(a), y = puan(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }).slice(0, 15);
+}
+
+const programSatiri = p => dugme("satir", () => { secili = p; odak = null; yaz(); git({ ad: "harita" }); },
+  el("span", "", p.ad, el("small", "", p.duzey)), el("b", "", sayi(topla(uygun(p))), el("i", "", " kişi")));
+
+function bolumSayfasi() {
+  const giris = el("input"), liste = el("div");
+  giris.placeholder = "Bölümünü yaz"; giris.autocomplete = "off"; giris.setAttribute("aria-label", "Bölümünü yaz");
+  const goster = () => {
+    const s = ara(giris.value);
+    if (s.length) return liste.replaceChildren(...s.map(programSatiri));
+    if (sade(giris.value).length > 1) return liste.replaceChildren(el("p", "alt", "Bu adda bölüm bulamadım. Daha kısa yaz."));
+    liste.replaceChildren(...ORNEK.map(([a, d]) => veri.programlar.find(p => p.ad === a && p.duzey === d)).filter(Boolean).map(programSatiri));
+  };
+  giris.oninput = goster; goster();
+  giris.onkeydown = e => { if (e.key === "Enter" && ara(giris.value).length) liste.querySelector("button").click(); };
+  return [el("h1", "", "Hangi bölümden mezunsun?"), el("p", "alt", "Sana açık KPSS kadrolarını haritada göstereyim."), giris, liste];
+}
+
+const svg = (ad, oz) => { const e = document.createElementNS("http://www.w3.org/2000/svg", ad); for (const k in oz) e.setAttribute(k, oz[k]); return e; };
+const azHareket = matchMedia("(prefers-reduced-motion: reduce)");
+let odak = null;   // haritada seçili il
+
+// Gerçek il sınırları. İle dokununca yaklaşır, altında sayısı ve düğmesi çıkar.
+function haritaCiz(iller, enCok) {
+  const H = veri.harita, butun = [-10, (H.boy - 510) / 2, H.en + 20, 510];
+  const s = svg("svg", { class: "harita", role: "img", "aria-label": "İllere göre açık yer haritası. Aynı sayılar aşağıdaki listede." });
+  const serit = el("div", "secilen"), yazilar = svg("g"), secim = svg("path", { class: "secim" });
+  const guc = n => Math.round(20 + 80 * Math.sqrt(n / enCok));
+  for (const i of H.iller) {
+    const n = iller.get(i.ad) || 0, p = svg("path", { d: i.d, class: n ? "var" : "" });
+    p.style.setProperty("--guc", guc(n) + "%");
+    p.onclick = () => sec(odak === i.ad ? null : i.ad);
+    s.append(p);
+  }
+  s.append(svg("path", { d: H.gol, class: "gol" }), secim, yazilar);
+
+  let kutu = butun, kare = 0;
+  const koy = k => { kutu = k; s.setAttribute("viewBox", k.join(" ")); };
+  function yaz_() {
+    const px = kutu[2] / Math.min(innerWidth, 520), yakin = !!odak;   // bir ekran pikseli kaç birim
+    yazilar.replaceChildren();
+    for (const i of H.iller) {
+      const n = iller.get(i.ad) || 0, r = i.r / px, secili_ = i.ad === odak;
+      const renk = n ? (guc(n) > 70 ? "koyu" : "") : "soluk";
+      const adVar = yakin && (secili_ || i.ad.length * 3 < r * 1.5), sayiVar = n && !(secili_ && r < 14) && r > (yakin ? 7 : 5.5 + String(n).length);
+      const ekle = (yazi, boy, dy) => { const t = svg("text", { x: i.x, y: i.y + dy * px, "font-size": boy * px, class: renk }); t.textContent = yazi; yazilar.append(t); };
+      if (adVar) ekle(i.ad, 11, sayiVar ? -2 : 4);
+      if (sayiVar) ekle(n, yakin ? 13 : 11, adVar ? 12 : 4);
+    }
+  }
+  function sec(ad, hemen) {
+    odak = ad;
+    const i = H.iller.find(x => x.ad === ad), n = iller.get(ad) || 0;
+    const w = i ? Math.max(230, Math.min(420, i.r * 13)) : 0;
+    const hedef = i ? [Math.max(-20, Math.min(H.en + 20 - w, i.x - w / 2)), i.y - w / 4, w, w / 2] : butun;
+    secim.setAttribute("d", i ? i.d : "M0 0");
+    if (i) {
+      const sol = el("div", "", el("b", "", i.ad), el("span", "", n ? sayi(n) + " kişilik yer" : "Bölümüne açık yer yok"));
+      serit.replaceChildren(sol, dugme("gor", () => git({ ad: "il", il: i.ad }), n ? "Kadroları gör" : "İlanlara bak"));
+      sol.append(dugme("uzak", () => sec(null), "Bütün Türkiye"));
+    } else serit.replaceChildren(el("span", "", "İline dokun. Rengi belirgin olan ilde yer çok."));
+    cancelAnimationFrame(kare);
+    if (hemen || azHareket.matches || document.hidden) { koy(hedef); return yaz_(); }
+    const ilk = kutu, bas = performance.now(); yazilar.replaceChildren();
+    const adim = t => {
+      const o = Math.min(1, Math.max(0, (t - bas) / 260)), e = 1 - (1 - o) ** 3;
+      koy(ilk.map((v, k) => v + (hedef[k] - v) * e));
+      if (o < 1) kare = requestAnimationFrame(adim); else yaz_();
+    };
+    kare = requestAnimationFrame(adim);
+  }
+  sec(odak, true);
+  return [s, serit];
+}
+
+function haritaSayfasi() {
+  const hepsi = uygun(secili), iller = new Map(grupla(hepsi, x => x.il).map(([il, l]) => [il, topla(l)]));
+  const enCok = Math.max(1, ...iller.values());
+  const [harita, secilen] = haritaCiz(iller, enCok);
+  const kurum = ilanlar();
+  return [
+    dugme("geri", () => git({ ad: "bolum" }), "‹ " + secili.ad + ", " + secili.duzey),
+    el("h1", "", hepsi.length ? sayi(topla(hepsi)) + " kişilik yer sana açık" : "Bölümüne açık KPSS kadrosu yok"),
+    el("p", "alt", hepsi.length ? "Tercih için " + sonGun(hepsi.map(x => x.son).sort()[0]) + "." : "Yeni tercih dönemi açılınca burada görünür."),
+    harita, secilen,
+    ...[...iller].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr")).map(([il, n]) =>
+      dugme("satir", () => git({ ad: "il", il }), il, el("b", "", sayi(n), el("i", "", " kişi")))),
+    kurum.length ? dugme("satir", () => git({ ad: "ilan" }), el("span", "", "KPSS tercihi dışındaki kurum ilanları", el("small", "", "Başvuru kuruma yapılır")), el("b", "", sayi(kurum.length))) : null,
+  ];
+}
+
+function kadroSatiri(x) {
+  const var_ = () => listem.includes(x.kod);
+  const b = dugme("ekle", () => { listem = var_() ? listem.filter(k => k !== x.kod) : [...listem, x.kod]; yaz(); boya(); cubuk(); });
+  const boya = () => { b.textContent = var_() ? "Listemde" : "Ekle"; b.classList.toggle("secili", var_()); b.setAttribute("aria-pressed", var_()); };
+  boya();
+  return el("div", "kadro", el("p", "", x.unvan || "Kadro", el("span", "", ", " + x.adet + " kişi")), b, x.sart.length ? el("small", "", "Şart: " + x.sart.join("; ")) : null);
+}
+
+function ilanSatiri(x) {
+  const ne = x.is.replace(/^([\d.]+) alacak$/, "$1 kişi alacak");
+  return el("div", "satir", el("span", "", x.kurum, el("small", "", [ne, yer.il ? "" : x.il, sonGun(x.son)].filter(Boolean).join(", "))));
+}
+
+function ilSayfasi() {
+  const kadro = uygun(secili).filter(x => x.il === yer.il), ilan = ilanlar(yer.il);
+  const gruplar = grupla(kadro, x => x.kurum).sort((a, b) => topla(b[1]) - topla(a[1]));
+  return [
+    dugme("geri", () => git({ ad: "harita" }), "‹ Harita"),
+    el("h1", "", yer.il + (kadro.length ? ek(yer.il) + " " + sayi(topla(kadro)) + " kişilik yer" : "")),
+    el("p", "alt", kadro.length ? "Beğendiğini ekle, kodları tek seferde kopyala." : "Bu ilde bölümüne açık KPSS kadrosu yok."),
+    ...gruplar.flatMap(([k, l]) => [el("h2", "kurum", k), ...l.sort((a, b) => b.adet - a.adet).map(kadroSatiri)]),
+    ...(ilan.length ? [el("h2", "bolum", "KPSS tercihi dışındaki ilanlar"), ...ilan.map(ilanSatiri), el("p", "uyari", "Bu ilanlarda bölüm yazmaz. Şartını kamuilan.sbb.gov.tr veya iskur.gov.tr üzerinden kontrol et.")] : []),
+  ];
+}
+
+// Bulunma eki: Ankara’da, İzmir’de, Zonguldak’ta
+function ek(ad) {
+  const unlu = [...ad.toLocaleLowerCase("tr")].filter(c => "aeıioöuü".includes(c)).pop();
+  return "’" + ("fstkçşhp".includes(ad.slice(-1)) ? "t" : "d") + ("aıou".includes(unlu) ? "a" : "e");
+}
+
+function ilanSayfasi() {
+  const l = ilanlar();
+  return [dugme("geri", () => git({ ad: "harita" }), "‹ Harita"), el("h1", "", sayi(l.length) + " kurum ilanı"),
+    el("p", "alt", "Listede bölüm yazmaz. Şartını kamuilan.sbb.gov.tr üzerinden kontrol et."), ...l.map(ilanSatiri)];
+}
+
+function listeSayfasi() {
+  const kadro = listem.map(k => veri.kadro.find(x => x.kod === k)).filter(Boolean);
+  const tasi = (i, y) => { [listem[i], listem[i + y]] = [listem[i + y], listem[i]]; yaz(); ciz(); };
+  const kopya = dugme("ana", async () => {
+    kopya.textContent = await kopyala(listem.join("\n")) ? "Kopyalandı" : "Kopyalanamadı";
+  }, "Kodları sırayla kopyala");
+  return [
+    dugme("geri", () => git({ ad: "harita" }), "‹ Harita"), el("h1", "", "Tercih listem"),
+    el("p", "alt", kadro.length ? "En çok istediğin üstte olsun." : "Henüz kadro eklemedin."),
+    ...kadro.map((x, i) => {
+      const yukari = dugme("", () => tasi(i, -1), "↑"), asagi = dugme("", () => tasi(i, 1), "↓"), sil = dugme("", () => { listem = listem.filter(k => k !== x.kod); yaz(); ciz(); }, "×");
+      yukari.disabled = !i; asagi.disabled = i === kadro.length - 1;
+      yukari.ariaLabel = "Yukarı al"; asagi.ariaLabel = "Aşağı al"; sil.ariaLabel = "Listeden çıkar";
+      return el("div", "satir", el("span", "", (i + 1) + ". " + x.kurum, el("small", "", x.unvan + ", " + x.il + ", " + x.adet + " kişi"), el("small", "", "Kod " + x.kod)), el("span", "sira", yukari, asagi, sil));
+    }),
+    ...(kadro.length ? [kopya, el("p", "uyari", "Tercihi ÖSYM’nin sitesinden yaparsın. Göndermeden önce her kadronun şartını kılavuzdan kontrol et.")] : []),
+  ];
+}
+
+function cubuk() {
+  const c = $("#cubuk"); c.hidden = !listem.length || yer.ad === "liste";
+  c.querySelector("span").textContent = "Tercih listem: " + listem.length + " kadro";
+}
+function ciz() {
+  if (!secili && yer.ad !== "liste") yer = { ad: "bolum" };
+  $("#sayfa").replaceChildren(...{ bolum: bolumSayfasi, harita: haritaSayfasi, il: ilSayfasi, ilan: ilanSayfasi, liste: listeSayfasi }[yer.ad]().filter(Boolean));
+  if (tg?.isVersionAtLeast("6.1")) ["il", "ilan", "liste"].includes(yer.ad) ? tg.BackButton.show() : tg.BackButton.hide();
+  cubuk();
+}
+$("#cubuk button").onclick = () => git({ ad: "liste" });
+
+fetch("veri.json", { cache: "no-cache" }).then(r => r.json()).then(v => {
+  veri = v;
+  const t = new Date(); bugun = [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  for (const p of veri.programlar) p.s = sade(p.ad);
+  const o = oku(), kodlar = new Set(veri.kadro.filter(x => x.son >= bugun).map(x => x.kod));
+  secili = veri.programlar.find(p => p.ad === o.ad && p.duzey === o.duzey) || null;
+  listem = (o.listem || []).filter(k => kodlar.has(k));
+  yer = { ad: secili ? "harita" : "bolum" }; history.replaceState(yer, ""); ciz();
+}).catch(() => $("#sayfa").replaceChildren(el("p", "alt", "Liste yüklenemedi. Sayfayı yeniden aç.")));
+</script>
+</body>
+</html>
