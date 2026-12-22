@@ -102,7 +102,7 @@ const grupla = (l, anahtar) => { const g = new Map(); for (const x of l) { const
 const oku = () => { try { return JSON.parse(localStorage.getItem("is2")) || {}; } catch { return {}; } };
 const yaz = () => { try { localStorage.setItem("is2", JSON.stringify({ ad: secili?.ad, duzey: secili?.duzey, listem })); } catch {} };
 const acilis = location.hash;
-let veri, bugun, secili = null, listem = [], yer = { ad: "bolum" };
+let veri, bugun, son = null, secili = null, listem = [], yer = { ad: "bolum" };
 
 function git(yeni) { history.pushState(yeni, ""); yer = yeni; ciz(); scrollTo(0, 0); }
 onpopstate = e => { yer = e.state || { ad: secili ? "harita" : "bolum" }; ciz(); };
@@ -132,7 +132,8 @@ function bolumSayfasi() {
     const s = ara(giris.value);
     if (s.length) return liste.replaceChildren(...s.map(programSatiri));
     if (sade(giris.value).length > 1) return liste.replaceChildren(el("p", "alt", "Bu adda bölüm bulamadım. Daha kısa yaz."));
-    liste.replaceChildren(...ORNEK.map(([a, d]) => veri.programlar.find(p => p.ad === a && p.duzey === d)).filter(Boolean).map(programSatiri));
+    const ornek = ORNEK.map(([a, d]) => veri.programlar.find(p => p.ad === a && p.duzey === d)).filter(p => p && p !== son).map(programSatiri);
+    liste.replaceChildren(...(son ? [el("p", "alt", "Son baktığın"), programSatiri(son), el("p", "alt", "Örnekler")] : []), ...ornek);
   };
   giris.oninput = goster; goster();
   giris.onkeydown = e => { if (e.key === "Enter" && ara(giris.value).length) liste.querySelector("button").click(); };
@@ -308,7 +309,8 @@ fetch("veri.json", { cache: "no-cache" }).then(r => r.json()).then(v => {
   const t = new Date(); bugun = [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   for (const p of veri.programlar) p.s = sade(p.ad);
   const o = oku(), kodlar = new Set(veri.kadro.filter(x => x.son >= bugun).map(x => x.kod));
-  secili = sohbettenGelen() || veri.programlar.find(p => p.ad === o.ad && p.duzey === o.duzey) || null;
+  secili = sohbettenGelen() || null;   // bölüm yalnızca bottan gelir; bu cihazda son bakılan kendiliğinden açılmaz
+  son = veri.programlar.find(p => p.ad === o.ad && p.duzey === o.duzey) || null;
   listem = (o.listem || []).filter(k => kodlar.has(k));
   yer = { ad: secili ? "harita" : "bolum" }; history.replaceState(yer, ""); ciz();
 }).catch(() => $("#sayfa").replaceChildren(el("p", "alt", "Liste yüklenemedi. Sayfayı yeniden aç.")));
