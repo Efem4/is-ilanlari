@@ -81,8 +81,9 @@ const $ = s => document.querySelector(s);
 const sade = s => s.replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase()
   .replace(/[çğışöüâîû]/g, c => "cgisouaiu"["çğışöüâîû".indexOf(c)])
   .replace(/[-\/(),.'’]/g, " ").replace(/\s+/g, " ").trim();
-const EK = new Set(["bolumu", "bolum", "programi", "lisesi", "mezunu", "mezunuyum", "lisans", "onlisans", "muhendisligi", "muhendisi"]);
-const KISA = { pdr: "psikolojik rehberlik", ybs: "yonetim bilisim" };
+const EK = new Set(["bolumu", "bolum", "programi", "lisesi", "mezunu", "mezunuyum", "lisans", "onlisans", "muhendisligi", "muhendisi", "fakultesi"]);
+const KISA = { pdr: "psikolojik rehberlik", ybs: "yonetim bilisim", att: "acil tip teknisyenligi", ceko: "calisma ekonomisi",
+  avukat: "hukuk", avukatlik: "hukuk", muhasebeci: "muhasebe", psikolog: "psikoloji", lise: "lise butun alanlar", "duz lise": "lise butun alanlar" };
 const DUZEY = ["lisans", "ön lisans", "ortaöğretim"];
 const ORNEK = [["İşletme", "lisans"], ["Hemşirelik", "lisans"], ["Adalet", "ön lisans"], ["Büro Yönetimi", "ön lisans"], ["Lise (bütün alanlar)", "ortaöğretim"]];
 const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -106,13 +107,13 @@ const uygun = p => { const k = new Set(p.kod); return veri.kadro.filter(x => x.d
 const ilanlar = il => veri.ilan.filter(x => x.son >= bugun && (il ? x.il === il : !x.iskur)).sort((a, b) => a.son.localeCompare(b.son) || b.adet - a.adet);
 
 function ara(yazi) {
-  let q = sade(yazi); q = KISA[q] || q;
+  let q = sade(yazi); q = KISA[q] || q; const tam = q;
   let soz = q.split(" ").filter(x => !EK.has(x)); if (!soz.length) soz = q.split(" ");
   q = soz.join(" ");
   if (q.length < 2) return [];
-  const puan = p => [p.s !== q, !p.s.startsWith(q), !p.s.includes(q), p.ad.length, DUZEY.indexOf(p.duzey)];
+  const puan = p => [p.s !== tam, !p.s.startsWith(tam), p.s !== q, !p.s.startsWith(q), !p.s.includes(q), p.ad.length, DUZEY.indexOf(p.duzey)];
   return veri.programlar.filter(p => soz.every(x => p.s.includes(x)))
-    .sort((a, b) => { const x = puan(a), y = puan(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }).slice(0, 15);
+    .sort((a, b) => { const x = puan(a), y = puan(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }).slice(0, 15);
 }
 
 const programSatiri = p => dugme("satir", () => { secili = p; odak = null; yaz(); git({ ad: "harita" }); },
