@@ -120,8 +120,10 @@ function ara(yazi) {
     .sort((a, b) => { const x = puan(a), y = puan(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }).slice(0, 15);
 }
 
+// Açık KPSS tercih dönemi yoksa harita kurum ilanlarını gösterir.
+const donem = () => veri.kadro.some(x => x.son >= bugun);
 const programSatiri = p => dugme("satir", () => { secili = p; odak = null; yaz(); git({ ad: "harita" }); },
-  el("span", "", p.ad, el("small", "", p.duzey)), el("b", "", sayi(topla(uygun(p))), el("i", "", " kişi")));
+  el("span", "", p.ad, el("small", "", p.duzey)), donem() ? el("b", "", sayi(topla(uygun(p))), el("i", "", " kişi")) : null);
 
 function bolumSayfasi() {
   const giris = el("input"), liste = el("div");
@@ -134,7 +136,7 @@ function bolumSayfasi() {
   };
   giris.oninput = goster; goster();
   giris.onkeydown = e => { if (e.key === "Enter" && ara(giris.value).length) liste.querySelector("button").click(); };
-  return [el("h1", "", "Hangi bölümden mezunsun?"), el("p", "alt", "Sana açık KPSS kadrolarını haritada göstereyim."), giris, liste];
+  return [el("h1", "", "Hangi bölümden mezunsun?"), el("p", "alt", donem() ? "Sana açık KPSS kadrolarını haritada göstereyim." : "Şu an açık KPSS tercihi yok. Kurum ilanlarını haritada göstereyim."), giris, liste];
 }
 
 const svg = (ad, oz) => { const e = document.createElementNS("http://www.w3.org/2000/svg", ad); for (const k in oz) e.setAttribute(k, oz[k]); return e; };
@@ -176,10 +178,10 @@ function haritaCiz(iller, enCok) {
     const hedef = i ? [Math.max(-20, Math.min(H.en + 20 - w, i.x - w / 2)), i.y - w / 4, w, w / 2] : butun;
     secim.setAttribute("d", i ? i.d : "M0 0");
     if (i) {
-      const sol = el("div", "", el("b", "", i.ad), el("span", "", n ? sayi(n) + " kişilik yer" : "Bölümüne açık yer yok"));
-      serit.replaceChildren(sol, dugme("gor", () => git({ ad: "il", il: i.ad }), n ? "Kadroları gör" : "İlanlara bak"));
+      const sol = el("div", "", el("b", "", i.ad), el("span", "", n ? sayi(n) + (donem() ? " kişilik yer" : " kurum ilanı") : donem() ? "Bölümüne açık yer yok" : "Açık ilan yok"));
+      serit.replaceChildren(sol, dugme("gor", () => git({ ad: "il", il: i.ad }), n && donem() ? "Kadroları gör" : "İlanlara bak"));
       sol.append(dugme("uzak", () => sec(null), "Bütün Türkiye"));
-    } else serit.replaceChildren(el("span", "", "İline dokun. Rengi belirgin olan ilde yer çok."));
+    } else serit.replaceChildren(el("span", "", "İline dokun. Rengi belirgin olan ilde " + (donem() ? "yer" : "ilan") + " çok."));
     cancelAnimationFrame(kare);
     if (hemen || azHareket.matches || document.hidden) { koy(hedef); return yaz_(); }
     const ilk = kutu, bas = performance.now(); yazilar.replaceChildren();
@@ -195,17 +197,19 @@ function haritaCiz(iller, enCok) {
 }
 
 function haritaSayfasi() {
-  const hepsi = uygun(secili), iller = new Map(grupla(hepsi, x => x.il).map(([il, l]) => [il, topla(l)]));
+  const hepsi = uygun(secili), acik = donem();
+  const iller = new Map(acik ? grupla(hepsi, x => x.il).map(([il, l]) => [il, topla(l)])
+    : grupla(veri.ilan.filter(x => x.il && x.son >= bugun), x => x.il).map(([il, l]) => [il, l.length]));
   const enCok = Math.max(1, ...iller.values());
   const [harita, secilen] = haritaCiz(iller, enCok);
   const kurum = ilanlar();
   return [
     dugme("geri", () => git({ ad: "bolum" }), "‹ " + secili.ad + ", " + secili.duzey),
-    el("h1", "", hepsi.length ? sayi(topla(hepsi)) + " kişilik yer sana açık" : "Bölümüne açık KPSS kadrosu yok"),
-    el("p", "alt", hepsi.length ? "Tercih için " + sonGun(hepsi.map(x => x.son).sort()[0]) + "." : "Yeni tercih dönemi açılınca burada görünür."),
+    el("h1", "", hepsi.length ? sayi(topla(hepsi)) + " kişilik yer sana açık" : acik ? "Bölümüne açık KPSS kadrosu yok" : "Şu an açık KPSS tercihi yok"),
+    el("p", "alt", hepsi.length ? "Tercih için " + sonGun(hepsi.map(x => x.son).sort()[0]) + "." : acik ? "Yeni tercih dönemi açılınca burada görünür." : "Yeni kılavuz eklenince burada görünür. Harita şimdi illerdeki kurum ilanlarını gösteriyor; ilanlarda bölüm yazmaz."),
     harita, secilen,
     ...[...iller].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr")).map(([il, n]) =>
-      dugme("satir", () => git({ ad: "il", il }), il, el("b", "", sayi(n), el("i", "", " kişi")))),
+      dugme("satir", () => git({ ad: "il", il }), il, el("b", "", sayi(n), el("i", "", acik ? " kişi" : " ilan")))),
     kurum.length ? dugme("satir", () => git({ ad: "ilan" }), el("span", "", "KPSS tercihi dışındaki kurum ilanları", el("small", "", "Başvuru kuruma yapılır")), el("b", "", sayi(kurum.length))) : null,
   ];
 }
@@ -242,7 +246,7 @@ function ilSayfasi() {
   return [
     dugme("geri", () => git({ ad: "harita" }), "‹ Harita"),
     el("h1", "", yer.il + (kadro.length ? ek(yer.il) + " " + sayi(topla(kadro)) + " kişilik yer" : "")),
-    el("p", "alt", kadro.length ? "Beğendiğini ekle, kodları tek seferde kopyala." : "Bu ilde bölümüne açık KPSS kadrosu yok."),
+    el("p", "alt", kadro.length ? "Beğendiğini ekle, kodları tek seferde kopyala." : donem() ? "Bu ilde bölümüne açık KPSS kadrosu yok." : "Şu an açık KPSS tercihi yok."),
     ...gruplar.flatMap(([k, l]) => [el("h2", "kurum", k), ...l.sort((a, b) => b.adet - a.adet).map(kadroSatiri)]),
     ...(ilan.length ? [el("h2", "bolum", "KPSS tercihi dışındaki ilanlar"), ...ilan.map(ilanSatiri), el("p", "uyari", "Bu ilanlarda bölüm yazmaz. Şartını kamuilan.sbb.gov.tr veya iskur.gov.tr üzerinden kontrol et.")] : []),
   ];
@@ -268,7 +272,7 @@ function listeSayfasi() {
   }, "Kodları sırayla kopyala");
   return [
     dugme("geri", () => git({ ad: "harita" }), "‹ Harita"), el("h1", "", "Tercih listem"),
-    el("p", "alt", kadro.length ? "En çok istediğin üstte olsun." : "Henüz kadro eklemedin."),
+    el("p", "alt", kadro.length > 30 ? "En çok 30 tercih yapabilirsin, " + (kadro.length - 30) + " fazlan var." : kadro.length ? "En çok istediğin üstte olsun." : "Henüz kadro eklemedin."),
     ...kadro.map((x, i) => {
       const yukari = dugme("", () => tasi(i, -1), "↑"), asagi = dugme("", () => tasi(i, 1), "↓"), sil = dugme("", () => { listem = listem.filter(k => k !== x.kod); yaz(); ciz(); }, "×");
       yukari.disabled = !i; asagi.disabled = i === kadro.length - 1;
