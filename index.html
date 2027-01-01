@@ -249,7 +249,7 @@ function ilSayfasi() {
     el("h1", "", yer.il + (kadro.length ? ek(yer.il) + " " + sayi(topla(kadro)) + " kişilik yer" : "")),
     el("p", "alt", kadro.length ? "Beğendiğini ekle, kodları tek seferde kopyala." : donem() ? "Bu ilde bölümüne açık KPSS kadrosu yok." : "Şu an açık KPSS tercihi yok."),
     ...gruplar.flatMap(([k, l]) => [el("h2", "kurum", k), ...l.sort((a, b) => b.adet - a.adet).map(kadroSatiri)]),
-    ...(ilan.length ? [el("h2", "bolum", "KPSS tercihi dışındaki ilanlar"), ...ilan.map(ilanSatiri), el("p", "uyari", "Bu ilanlarda bölüm yazmaz. Şartını kamuilan.sbb.gov.tr veya iskur.gov.tr üzerinden kontrol et.")] : []),
+    ...(ilan.length ? [el("h2", "bolum", "KPSS tercihi dışındaki ilanlar"), ...ilan.map(ilanSatiri), el("p", "uyari", "Bu ilanlarda bölüm yazmaz. Şartını kamuilan.sbb.gov.tr, kariyerkapisi.gov.tr veya iskur.gov.tr üzerinden kontrol et.")] : []),
   ];
 }
 
@@ -262,7 +262,7 @@ function ek(ad) {
 function ilanSayfasi() {
   const l = ilanlar();
   return [dugme("geri", () => git({ ad: "harita" }), "‹ Harita"), el("h1", "", sayi(l.length) + " kurum ilanı"),
-    el("p", "alt", "Listede bölüm yazmaz. Şartını kamuilan.sbb.gov.tr üzerinden kontrol et."), ...l.map(ilanSatiri)];
+    el("p", "alt", "Listede bölüm yazmaz. Şartını kamuilan.sbb.gov.tr veya kariyerkapisi.gov.tr üzerinden kontrol et."), ...l.map(ilanSatiri)];
 }
 
 function listeSayfasi() {
